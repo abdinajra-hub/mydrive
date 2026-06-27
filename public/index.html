@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <title>My Drive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 2px 6px rgba(37,99,235,.3));flex-shrink:0">
+        <defs><linearGradient id="lgA" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#60A5FA"/></linearGradient></defs>
+        <path d="M36 20c0-4.4-3.6-8-8-8a8 8 0 00-7.75 6.05A6 6 0 0012 24c0 3.31 2.69 6 6 6h17a7 7 0 001-13.95z" fill="url(#lgA)"/>
+        <path d="M24 36v-9M20.5 30.5l3.5-3.5 3.5 3.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="19" cy="22" rx="3" ry="1.8" fill="white" opacity="0.22" transform="rotate(-20 19 22)"/>
+      </svg>
+      <span style="font-family:'Poppins',sans-serif;font-weight:700;letter-spacing:-.02em;color:#1e3a8a;">My<span style="color:#2563EB;">Drive</span></span>
+    </div>
+
+    <form id="loginForm" class="auth-form">
+      <h5 class="auth-title">Masuk ke akun Anda</h5>
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" id="loginEmail" required>
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Password</label>
+        <div class="input-group">
+          <input type="password" class="form-control" id="loginPassword" required>
+          <button class="btn btn-outline-secondary" type="button" id="toggleLoginPass"><i class="bi bi-eye"></i></button>
+        </div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="loginRemember">
+          <label class="form-check-label small" for="loginRemember">Ingat saya</label>
+        </div>
+        <a href="javascript:void(0);" class="small link-primary" id="goForgot">Lupa password?</a>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Masuk</button>
+      <p class="text-center small mt-3 mb-0">Belum punya akun? <a href="javascript:void(0);" id="goRegister">Daftar</a></p>
+    </form>
+
+    <form id="registerForm" class="auth-form d-none">
+      <h5 class="auth-title">Buat akun baru</h5>
+      <div class="mb-3"><label class="form-label">Nama Lengkap</label><input type="text" class="form-control" id="regNama" required></div>
+      <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" id="regEmail" required></div>
+      <div class="mb-3"><label class="form-label">Password</label><input type="password" class="form-control" id="regPassword" required></div>
+      <div class="mb-3"><label class="form-label">Konfirmasi Password</label><input type="password" class="form-control" id="regConfirm" required></div>
+      <button type="submit" class="btn btn-primary w-100">Daftar</button>
+      <p class="text-center small mt-3 mb-0">Sudah punya akun? <a href="javascript:void(0);" id="goLoginFromReg">Masuk</a></p>
+    </form>
+
+    <form id="forgotForm" class="auth-form d-none">
+      <h5 class="auth-title">Lupa password</h5>
+      <p class="small text-muted">Masukkan email Anda untuk mendapatkan kode reset.</p>
+      <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" id="forgotEmail" required></div>
+      <button type="submit" class="btn btn-primary w-100">Kirim Kode</button>
+      <p class="text-center small mt-3 mb-0"><a href="javascript:void(0);" id="goLoginFromForgot">Kembali ke login</a></p>
+    </form>
+
+    <form id="resetForm" class="auth-form d-none">
+      <h5 class="auth-title">Reset password</h5>
+      <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" id="resetEmail" required></div>
+      <div class="mb-3"><label class="form-label">Kode Reset</label><input type="text" class="form-control" id="resetCode" required></div>
+      <div class="mb-3"><label class="form-label">Password Baru</label><input type="password" class="form-control" id="resetNewPassword" required></div>
+      <button type="submit" class="btn btn-primary w-100">Reset Password</button>
+      <p class="text-center small mt-3 mb-0"><a href="javascript:void(0);" id="goLoginFromReset">Kembali ke login</a></p>
+    </form>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="appScreen" class="app-shell d-none">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 2px 6px rgba(37,99,235,.3));flex-shrink:0">
+        <defs><linearGradient id="lgA" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#60A5FA"/></linearGradient></defs>
+        <path d="M36 20c0-4.4-3.6-8-8-8a8 8 0 00-7.75 6.05A6 6 0 0012 24c0 3.31 2.69 6 6 6h17a7 7 0 001-13.95z" fill="url(#lgA)"/>
+        <path d="M24 36v-9M20.5 30.5l3.5-3.5 3.5 3.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="19" cy="22" rx="3" ry="1.8" fill="white" opacity="0.22" transform="rotate(-20 19 22)"/>
+      </svg>
+      <span style="font-family:'Poppins',sans-serif;font-weight:700;letter-spacing:-.02em;color:#1e3a8a;">My<span style="color:#2563EB;">Drive</span></span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="javascript:void(0);" class="nav-link active" data-view="dashboard"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+      <a href="javascript:void(0);" class="nav-link" data-view="files"><i class="bi bi-folder-fill"></i> File Saya</a>
+      <a href="javascript:void(0);" class="nav-link" data-view="favorites"><i class="bi bi-star-fill"></i> Favorit</a>
+      <a href="javascript:void(0);" class="nav-link" data-view="pdf"><i class="bi bi-file-earmark-pdf-fill"></i> PDF Tools</a>
+      <a href="javascript:void(0);" class="nav-link" data-view="activity"><i class="bi bi-clock-history"></i> Aktivitas</a>
+      <a href="javascript:void(0);" class="nav-link" data-view="trash"><i class="bi bi-trash-fill"></i> Sampah</a>
+      <a href="javascript:void(0);" class="nav-link" data-view="storage"><i class="bi bi-pie-chart-fill"></i> Storage</a>
+      <a href="javascript:void(0);" class="nav-link" data-view="profile"><i class="bi bi-person-circle"></i> Profil</a>
+    </nav>
+    <button class="btn btn-link sidebar-logout" id="btnLogout"><i class="bi bi-box-arrow-left"></i> Keluar</button>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <button class="btn d-lg-none" id="btnToggleSidebar"><i class="bi bi-list"></i></button>
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" id="globalSearch" placeholder="Cari file...">
+      </div>
+      <div class="topbar-user dropdown">
+        <button class="btn user-pill dropdown-toggle" data-bs-toggle="dropdown">
+          <img id="topbarAvatar" src="https://ui-avatars.com/api/?background=2563EB&color=fff&name=U" class="avatar-sm">
+          <span id="topbarName">User</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="javascript:void(0);" data-view="profile">Profil Saya</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="javascript:void(0);" id="btnLogout2">Keluar</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view">
+        <h4 class="view-title">Dashboard</h4>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-icon bg-blue"><i class="bi bi-file-earmark-fill"></i></div><div><div class="stat-value" id="statFile">0</div><div class="stat-label">Total File</div></div></div>
+          <div class="stat-card"><div class="stat-icon bg-amber"><i class="bi bi-folder-fill"></i></div><div><div class="stat-value" id="statFolder">0</div><div class="stat-label">Total Folder</div></div></div>
+          <div class="stat-card"><div class="stat-icon bg-red"><i class="bi bi-file-earmark-pdf-fill"></i></div><div><div class="stat-value" id="statPdf">0</div><div class="stat-label">Total PDF</div></div></div>
+          <div class="stat-card"><div class="stat-icon bg-green"><i class="bi bi-share-fill"></i></div><div><div class="stat-value" id="statShare">0</div><div class="stat-label">Share Link</div></div></div>
+        </div>
+        <div class="row g-3 mt-1">
+          <div class="col-lg-7">
+            <div class="panel"><h6 class="panel-title">Grafik Aktivitas Bulanan</h6><canvas id="activityChart" height="160"></canvas></div>
+            <div class="panel mt-3"><h6 class="panel-title">Penggunaan Storage</h6><div id="storageInfo" class="small text-muted"></div></div>
+          </div>
+          <div class="col-lg-5">
+            <div class="panel"><h6 class="panel-title">Aktivitas Terbaru</h6><ul class="activity-list" id="recentActivityList"></ul></div>
+            <div class="panel mt-3"><h6 class="panel-title">File Terbaru</h6><ul class="recent-file-list" id="recentFileList"></ul></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FILES -->
+      <section id="view-files" class="view d-none">
+        <div class="view-header">
+          <h4 class="view-title mb-0">File Saya</h4>
+          <!-- tombol dipindah ke FAB #fabNew -->
+        </div>
+        <nav aria-label="breadcrumb"><ol class="breadcrumb" id="breadcrumb"><li class="breadcrumb-item"><a href="javascript:void(0);" data-idx="-1">Root</a></li></ol></nav>
+        <div id="dropZone" class="drop-zone">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-outline-secondary active" id="viewGridBtn"><i class="bi bi-grid-3x3-gap-fill"></i></button>
+              <button class="btn btn-outline-secondary" id="viewListBtn"><i class="bi bi-list-ul"></i></button>
+            </div>
+            <select class="form-select form-select-sm w-auto" id="sortSelect">
+              <option value="name">Urutkan: Nama</option>
+              <option value="date">Urutkan: Tanggal</option>
+              <option value="size">Urutkan: Ukuran</option>
+            </select>
+          </div>
+          <div id="folderGrid" class="item-grid"></div>
+          <div id="fileGrid" class="item-grid"></div>
+          <table id="fileTable" class="table d-none w-100"><thead><tr><th>Nama</th><th>Ukuran</th><th>Tanggal</th><th></th></tr></thead><tbody></tbody></table>
+          <p class="drop-hint text-muted small text-center mt-3"><i class="bi bi-cloud-arrow-up"></i> Tarik dan lepas file ke sini untuk upload</p>
+        </div>
+      </section>
+
+      <!-- FAVORITES -->
+      <section id="view-favorites" class="view d-none">
+        <h4 class="view-title">Favorit</h4>
+        <div id="favoriteGrid" class="item-grid"></div>
+      </section>
+
+      <!-- PDF TOOLS -->
+      <section id="view-pdf" class="view d-none">
+        <h4 class="view-title">Image to PDF</h4>
+        <div class="panel">
+          <div class="mb-3"><label class="form-label">Nama File PDF</label><input type="text" class="form-control" id="pdfFilename" placeholder="Contoh: Laporan-Bulanan"></div>
+          <div class="mb-3"><input type="file" class="form-control" id="pdfImageInput" accept="image/jpeg,image/png,image/webp" multiple></div>
+          <ul id="pdfImageList" class="pdf-image-list"></ul>
+          <div class="row g-3 mt-2">
+            <div class="col-md-4">
+              <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="pdfOptCover"><label class="form-check-label">Tambah Cover</label></div>
+              <input type="text" class="form-control form-control-sm mt-1 d-none" id="pdfCoverText" placeholder="Judul cover">
+            </div>
+            <div class="col-md-4">
+              <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="pdfOptPageNumber"><label class="form-check-label">Nomor Halaman</label></div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="pdfOptWatermark"><label class="form-check-label">Watermark</label></div>
+              <input type="text" class="form-control form-control-sm mt-1 d-none" id="pdfWatermarkText" placeholder="Teks watermark">
+            </div>
+          </div>
+          <button class="btn btn-primary mt-3" id="btnGeneratePdf"><i class="bi bi-file-earmark-pdf"></i> Generate PDF</button>
+        </div>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section id="view-activity" class="view d-none">
+        <h4 class="view-title">Activity Log</h4>
+        <div class="panel">
+          <table id="activityTable" class="table w-100">
+            <thead><tr><th>Waktu</th><th>Aktivitas</th><th>File</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="view-profile" class="view d-none">
+        <h4 class="view-title">Profil</h4>
+        <div class="panel" style="max-width:520px;">
+          <div class="text-center mb-3">
+            <img id="profilePhotoPreview" src="https://ui-avatars.com/api/?background=2563EB&color=fff&name=U" class="avatar-lg">
+            <div class="mt-2"><input type="file" id="profilePhotoInput" accept="image/*" class="form-control form-control-sm"></div>
+          </div>
+          <form id="profileForm">
+            <div class="mb-3"><label class="form-label">Nama Lengkap</label><input type="text" class="form-control" id="profileNama"></div>
+            <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" id="profileEmail" disabled></div>
+            <button type="submit" class="btn btn-primary btn-sm">Simpan Perubahan</button>
+          </form>
+          <hr>
+          <form id="changePasswordForm">
+            <h6>Ubah Password</h6>
+            <div class="mb-2"><input type="password" class="form-control" id="oldPassword" placeholder="Password lama" required></div>
+            <div class="mb-2"><input type="password" class="form-control" id="newPassword" placeholder="Password baru" required></div>
+            <button type="submit" class="btn btn-outline-primary btn-sm">Ubah Password</button>
+          </form>
+          <hr>
+          <!-- BACKGROUND PICKER -->
+          <div class="bg-picker-wrap">
+            <h6><i class="bi bi-image-fill text-primary me-2"></i>Latar Belakang Aplikasi</h6>
+            <p class="small text-muted mb-2">Pilih preset atau upload foto sendiri. Disimpan di browser ini.</p>
+            <div class="bg-preset-grid" id="bgPresetGrid">
+              <div class="bg-preset bg-preset-none active" data-bg="" title="Polos">Polos</div>
+              <div class="bg-preset" data-bg="preset-aurora"    style="background:linear-gradient(135deg,#667eea,#764ba2)" title="Aurora"></div>
+              <div class="bg-preset" data-bg="preset-sunset"    style="background:linear-gradient(135deg,#f093fb,#f5576c)" title="Sunset"></div>
+              <div class="bg-preset" data-bg="preset-ocean"     style="background:linear-gradient(135deg,#4facfe,#00f2fe)" title="Ocean"></div>
+              <div class="bg-preset" data-bg="preset-forest"    style="background:linear-gradient(135deg,#43e97b,#38f9d7)" title="Forest"></div>
+              <div class="bg-preset" data-bg="preset-midnight"  style="background:linear-gradient(135deg,#0f0c29,#302b63,#24243e)" title="Midnight"></div>
+              <div class="bg-preset" data-bg="preset-peach"     style="background:linear-gradient(135deg,#ffecd2,#fcb69f)" title="Peach"></div>
+              <div class="bg-preset" data-bg="preset-sky"       style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb)" title="Sky"></div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Upload Gambar Sendiri</label>
+              <input type="file" class="form-control form-control-sm" id="bgUploadInput" accept="image/*">
+            </div>
+            <div class="opacity-slider-wrap">
+              <label>Kecerahan Overlay</label>
+              <input type="range" id="bgOverlaySlider" min="0" max="60" value="18" step="2">
+              <span id="bgOverlayVal" class="text-muted small">18%</span>
+            </div>
+            <button class="btn btn-outline-danger btn-sm mt-2" id="btnResetBg"><i class="bi bi-arrow-counterclockwise"></i> Reset Background</button>
+          </div>
+        </div>
+      </section>
+      <!-- TRASH -->
+      <section id="view-trash" class="view d-none">
+        <div class="view-header">
+          <h4 class="view-title mb-0">Tempat Sampah</h4>
+          <button class="btn btn-danger btn-sm" id="btnEmptyTrash"><i class="bi bi-trash3-fill"></i> Kosongkan Semua</button>
+        </div>
+
+        <!-- Panel utama: daftar folder + file di root trash -->
+        <div class="panel" id="trashRootPanel">
+          <p class="text-muted small mb-3">File di sini akan dihapus permanen setelah Anda mengosongkan sampah.</p>
+          <div id="trashGrid" class="item-grid"></div>
+          <p id="trashEmpty" class="text-muted text-center d-none">Tempat sampah kosong.</p>
+        </div>
+
+        <!-- Panel isi folder (muncul saat folder diklik) -->
+        <div class="panel d-none" id="trashFolderPanel">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <button class="btn btn-sm btn-outline-secondary" id="btnTrashBack">
+              <i class="bi bi-arrow-left"></i> Kembali
+            </button>
+            <div>
+              <span class="text-muted small">Tempat Sampah /</span>
+              <strong id="trashFolderName" class="ms-1"></strong>
+            </div>
+          </div>
+          <div id="trashFolderGrid" class="item-grid"></div>
+          <p id="trashFolderEmpty" class="text-muted text-center d-none">
+            <i class="bi bi-folder2-open me-1"></i>Folder ini kosong.
+          </p>
+        </div>
+      </section>
+
+      <!-- STORAGE -->
+      <section id="view-storage" class="view d-none">
+        <h4 class="view-title">Informasi Storage</h4>
+        <div class="row g-3">
+          <div class="col-lg-6">
+            <div class="panel">
+              <h6 class="panel-title">Penggunaan Total</h6>
+              <div id="storageBarWrap" class="mb-2">
+                <div class="progress" style="height:18px;border-radius:9px;">
+                  <div id="storageBar" class="progress-bar bg-primary" style="width:0%"></div>
+                </div>
+              </div>
+              <div id="storageDetail" class="small text-muted"></div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="panel">
+              <h6 class="panel-title">Per Tipe File</h6>
+              <canvas id="storageChart" height="200"></canvas>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="panel">
+              <h6 class="panel-title">Tempat Sampah</h6>
+              <div id="trashStorageInfo" class="small text-muted"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- SHARE PUBLIC -->
+<div id="shareScreen" class="auth-wrap d-none">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 2px 6px rgba(37,99,235,.3));flex-shrink:0">
+        <defs><linearGradient id="lgA" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#60A5FA"/></linearGradient></defs>
+        <path d="M36 20c0-4.4-3.6-8-8-8a8 8 0 00-7.75 6.05A6 6 0 0012 24c0 3.31 2.69 6 6 6h17a7 7 0 001-13.95z" fill="url(#lgA)"/>
+        <path d="M24 36v-9M20.5 30.5l3.5-3.5 3.5 3.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <ellipse cx="19" cy="22" rx="3" ry="1.8" fill="white" opacity="0.22" transform="rotate(-20 19 22)"/>
+      </svg>
+      <span style="font-family:'Poppins',sans-serif;font-weight:700;letter-spacing:-.02em;color:#1e3a8a;">My<span style="color:#2563EB;">Drive</span></span>
+    </div>
+    <div id="sharePasswordBox" class="d-none">
+      <h5 class="auth-title">File ini diproteksi</h5>
+      <input type="password" class="form-control mb-3" id="sharePasswordInput" placeholder="Masukkan password">
+      <button class="btn btn-primary w-100" id="btnSubmitSharePassword">Buka</button>
+      <p class="text-danger small mt-2" id="sharePasswordError"></p>
+    </div>
+    <div id="shareFileBox" class="d-none text-center">
+      <i class="bi bi-file-earmark-fill share-file-icon"></i>
+      <h5 id="shareFileName" class="mt-2"></h5>
+      <p class="text-muted small" id="shareFileSize"></p>
+      <div id="sharePreviewBox" class="share-preview"></div>
+      <a class="btn btn-primary w-100 mt-3" id="btnShareDownload" target="_blank">Download</a>
+    </div>
+    <div id="shareErrorBox" class="d-none text-center">
+      <i class="bi bi-exclamation-circle text-danger share-file-icon"></i>
+      <p id="shareErrorMsg" class="text-muted mt-2"></p>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal fade" id="modalNewFolder" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h6 class="modal-title">Buat Folder Baru</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><input type="text" class="form-control" id="newFolderName" placeholder="Nama folder"></div>
+  <div class="modal-footer"><button class="btn btn-primary" id="btnConfirmNewFolder">Buat</button></div>
+</div></div></div>
+
+<div class="modal fade" id="modalUpload" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h6 class="modal-title">Upload File</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <input type="file" class="form-control" id="uploadInput" multiple>
+    <ul id="uploadProgressList" class="mt-3 small list-unstyled"></ul>
+  </div>
+  <div class="modal-footer"><button class="btn btn-primary" id="btnConfirmUpload">Upload</button></div>
+</div></div></div>
+
+<div class="modal fade" id="modalMove" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h6 class="modal-title">Pindahkan File</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><select class="form-select" id="moveTargetSelect"></select></div>
+  <div class="modal-footer"><button class="btn btn-primary" id="btnConfirmMove">Pindahkan</button></div>
+</div></div></div>
+
+<div class="modal fade" id="modalShare" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h6 class="modal-title">Bagikan File</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="mb-2"><label class="form-label small">Password (opsional)</label><input type="text" class="form-control form-control-sm" id="sharePassword"></div>
+    <div class="mb-3"><label class="form-label small">Tanggal Kedaluwarsa (opsional)</label><input type="date" class="form-control form-control-sm" id="shareExpiry"></div>
+    <button class="btn btn-primary btn-sm w-100" id="btnConfirmShare">Generate Link</button>
+    <div id="shareResultBox" class="mt-3 d-none">
+      <div class="input-group input-group-sm mb-2">
+        <input type="text" class="form-control" id="shareLinkResult" readonly>
+        <button class="btn btn-outline-secondary" id="btnCopyShareLink"><i class="bi bi-clipboard"></i></button>
+      </div>
+      <div class="text-center"><img id="shareQrImg" class="qr-img" alt="QR Code"></div>
+    </div>
+  </div>
+</div></div></div>
+
+<div class="modal fade" id="modalPreview" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
+  <div class="modal-header"><h6 class="modal-title" id="previewFileName">Preview</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body text-center" id="previewBody"></div>
+</div></div></div>
+
+<div id="loadingOverlay" class="loading-overlay d-none"><div class="spinner-border text-primary"></div></div>
+
+
+
+<!-- DRAG & DROP OVERLAY -->
+<div id="dragOverlay">
+  <div class="drag-overlay-box">
+    <div class="drag-overlay-icon"><i class="bi bi-cloud-arrow-up-fill"></i></div>
+    <div class="drag-overlay-text">Lepas file di sini untuk upload</div>
+    <div class="drag-overlay-sub" id="dragOverlayCount">Seret satu atau beberapa file sekaligus</div>
+  </div>
+</div>
+
+<!-- UPLOAD PROGRESS PANEL -->
+<div id="uploadPanel">
+  <div class="upload-panel-header">
+    <span><i class="bi bi-cloud-upload-fill text-primary me-2"></i>Upload File <span class="up-count" id="upPanelCount">0</span></span>
+    <button class="btn btn-sm btn-link text-muted p-0" id="btnCloseUploadPanel" style="font-size:1.1rem;line-height:1;" title="Tutup">&times;</button>
+  </div>
+  <div class="upload-panel-body" id="upPanelBody"></div>
+  <div class="upload-panel-footer">
+    <span id="upFooterText">Mempersiapkan...</span>
+    <div class="upload-total-bar-wrap"><div class="upload-total-bar" id="upTotalBar" style="width:0%"></div></div>
+    <span id="upFooterPct">0%</span>
+  </div>
+</div>
+
+<!-- FAB "+ BARU" -->
+<div class="fab-backdrop" id="fabBackdrop"></div>
+<div id="fabNew">
+  <div class="fab-menu" id="fabMenu">
+    <div class="fab-item" id="fabItemUpload">
+      <span class="fab-label">Upload File</span>
+      <button class="fab-btn fab-btn-upload" id="btnUpload" title="Upload File">
+        <i class="bi bi-cloud-upload-fill"></i>
+      </button>
+    </div>
+    <div class="fab-item" id="fabItemFolder">
+      <span class="fab-label">Folder Baru</span>
+      <button class="fab-btn fab-btn-folder" id="btnNewFolder" title="Folder Baru">
+        <i class="bi bi-folder-plus"></i>
+      </button>
+    </div>
+  </div>
+  <button class="fab-main" id="fabMainBtn" title="Buat baru">
+    <i class="bi bi-plus-lg"></i>
+  </button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+window.SHARE_TOKEN = "<?= shareToken ?>";
+window.APP_URL     = "<?= appUrl ?>";
+</script>
+<script src="script.js"></script>
+</body>
+</html>
